@@ -33,6 +33,20 @@ body {
   animation: pageIn 0.7s var(--ease) both;
 }
 body.leaving { animation: pageOut 0.28s ease forwards; }
+/* Effet d'arrière-plan : grosses bulles aux couleurs du logo (turquoise, sable, violet) fixes derrière tout le site (elles ne bougent pas au défilement) */
+html::before, html::after {
+  content: ""; position: fixed; z-index: -1; pointer-events: none; border-radius: 50%;
+  filter: blur(70px);
+}
+html::before {
+  width: 62vmax; height: 62vmax; top: -18vmax; left: -14vmax;
+  background: radial-gradient(circle at 30% 30%, rgba(81, 151, 168, 0.8), rgba(81, 151, 168, 0) 62%), radial-gradient(circle at 78% 72%, rgba(214, 196, 150, 0.95), rgba(214, 196, 150, 0) 45%);
+}
+html::after {
+  width: 56vmax; height: 56vmax; bottom: -20vmax; right: -14vmax;
+  background: radial-gradient(circle at 60% 60%, rgba(118, 38, 140, 0.6), rgba(118, 38, 140, 0) 65%), radial-gradient(circle at 25% 25%, rgba(81, 151, 168, 0.55), rgba(81, 151, 168, 0) 45%);
+}
+
 @keyframes pageIn { from { opacity: 0; transform: translateY(10px); } to { opacity: 1; transform: none; } }
 @keyframes pageOut { to { opacity: 0; transform: translateY(-6px); } }
 
@@ -308,6 +322,7 @@ p { margin: 0 0 1em; }
 .check input { margin-top: 5px; accent-color: var(--violet); width: 18px; height: 18px; }
 .notice { margin-top: 18px; padding: 16px 20px; border-radius: var(--radius-sm); background: var(--teal-soft); color: var(--teal-dark); font-size: 0.95rem; display: none; animation: reveal 0.5s var(--ease); }
 .notice.show { display: block; }
+.notice.error { background: var(--sand); }
 
 /* Plans */
 .plan .icon { margin-inline: auto; }

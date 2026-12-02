@@ -40,15 +40,19 @@
         <div class="card" style="padding:24px"><h3>Don libre</h3><p>Le montant et la fréquence vous appartiennent.</p></div>
       </div>
     </div>
-    <div class="form-card reveal right" id="virement">
-      <h2 style="font-size:1.8rem">Faire un don par virement</h2>
-      <p>Pour soutenir l'association, effectuez un virement avec les coordonnées ci-dessous.</p>
-      <dl class="bank" id="bank">
-        <div><dt>Bénéficiaire</dt><dd data-bank="titulaire"></dd></div>
-        <div><dt>IBAN</dt><dd data-bank="iban"></dd></div>
-      </dl>
-      <p style="margin:18px 0 0;font-size:.92rem">Merci d'indiquer « Don » en libellé. Pour être remercié ou nous poser une question, écrivez-nous à <a data-mail href="#"></a>.</p>
-      <a class="btn btn-primary" id="paypal-btn" href="#" target="_blank" rel="noopener" style="display:none;margin-top:14px">Donner via PayPal</a>
+    <div class="right">
+    <div class="form-card reveal" id="don-construction">
+      <h2 style="font-size:1.8rem">Don en ligne : bientôt disponible</h2>
+      <p>Nous mettons en place le paiement sécurisé par carte bancaire avec HelloAsso. Cette page sera très bientôt ouverte aux dons.</p>
+      <p style="margin:14px 0 0">Vous souhaitez nous soutenir dès maintenant ? Écrivez-nous à <a data-mail data-subject="Don à Entr'Aide et Culture" href="#"></a>, nous vous répondrons avec plaisir.</p>
+    </div>
+    <div class="form-card reveal" id="helloasso-card" hidden style="margin-bottom:24px">
+      <h2 style="font-size:1.8rem">Faire un don en ligne</h2>
+      <p>Don par carte bancaire, en toute sécurité, via HelloAsso. Vous choisissez librement le montant, et vous recevez un reçu fiscal si l'association y est habilitée.</p>
+      <a class="btn btn-primary" id="helloasso-btn" href="#" target="_blank" rel="noopener" style="margin-top:6px">Donner avec HelloAsso</a>
+      <p style="margin:14px 0 0;font-size:.85rem;color:var(--muted)">Paiement géré par HelloAsso, plateforme dédiée aux associations. Une contribution volontaire vous y est proposée, modifiable ou à zéro.</p>
+    </div>
+    <p class="reveal"><a class="btn btn-primary" id="paypal-btn" href="#" target="_blank" rel="noopener" style="display:none">Donner via PayPal</a></p>
     </div>
   </div>
 </section>

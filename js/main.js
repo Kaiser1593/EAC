@@ -208,8 +208,8 @@
     var ageWrap = document.getElementById("age-wrap"), age = document.getElementById("age16");
     var toggleKids = function () {
       wrap.hidden = typeSel.value !== "famille";
-      ageWrap.hidden = typeSel.value !== "benevole";
-      age.required = typeSel.value === "benevole";
+      if (ageWrap) ageWrap.hidden = typeSel.value !== "benevole";
+      if (age) age.required = typeSel.value === "benevole";
     };
     typeSel.addEventListener("change", toggleKids); toggleKids();
 
@@ -225,27 +225,47 @@
         "\nType d'adhésion : " + typeSel.options[typeSel.selectedIndex].text +
         (kids.length ? "\nEnfant(s) à inscrire (" + kids.length + ") :\n" + kids.join("\n") + "\nMontant : " + kids.length * cfg.adhesions.famille + " € par an\n" : "") + "\nMessage :\n" + g("message");
       var notice = document.getElementById("form-notice");
-      notice.textContent = "Merci " + g("prenom") + ". Votre messagerie va s'ouvrir avec votre demande déjà rédigée : il ne reste qu'à l'envoyer.";
-      notice.classList.add("show");
-      window.location.href = "mailto:" + cfg.email + "?subject=" + encodeURIComponent("Adhésion EAC - " + g("nom")) + "&body=" + encodeURIComponent(body);
+      var btn = form.querySelector("button[type=submit]");
+      var show = function (msg, err) { notice.textContent = msg; notice.classList.add("show"); notice.classList.toggle("error", !!err); };
+      var mailto = function () {
+        window.location.href = "mailto:" + cfg.email + "?subject=" + encodeURIComponent("Adhésion EAC - " + g("nom")) + "&body=" + encodeURIComponent(body);
+      };
+      if (g("bot-field")) return; // robot : on ne fait rien
+      var ej = cfg.emailjs || {};
+      if (!ej.serviceId || !ej.templateId || !ej.publicKey) {
+        show("Merci " + g("prenom") + ". Votre messagerie va s'ouvrir avec votre demande déjà rédigée : il ne reste qu'à l'envoyer.");
+        return mailto();
+      }
+      btn.disabled = true;
+      fetch("https://api.emailjs.com/api/v1.0/email/send", {
+        method: "POST", headers: { "Content-Type": "application/json" },
+        body: JSON.stringify({
+          service_id: ej.serviceId, template_id: ej.templateId, user_id: ej.publicKey,
+          template_params: {
+            prenom: g("prenom"), nom: g("nom"), email: g("email"), tel: g("tel"), message: g("message"),
+            type: typeSel.options[typeSel.selectedIndex].text, demande: body, reply_to: g("email"),
+            subject: "Adhésion EAC - " + g("nom")
+          }
+        })
+      })
+        .then(function (r) { if (!r.ok) throw new Error(r.status); })
+        .then(function () {
+          show("Merci " + g("prenom") + ", votre demande a bien été envoyée. Nous revenons vers vous rapidement.");
+          form.reset(); toggleKids();
+        })
+        .catch(function () {
+          show("L'envoi automatique a échoué. Votre messagerie va s'ouvrir avec votre demande déjà rédigée : il ne reste qu'à l'envoyer.", true);
+          mailto();
+        })
+        .then(function () { btn.disabled = false; });
     });
   }
 
-  /* Dons : coordonnées bancaires lues dans config.js */
-  var bank = document.getElementById("bank");
-  if (bank) {
-    bank.querySelectorAll("[data-bank]").forEach(function (dd) {
-      var v = cfg[dd.dataset.bank];
-      if (!v) { dd.parentNode.style.display = "none"; return; }
-      dd.textContent = v;
-      var btn = document.createElement("button");
-      btn.type = "button"; btn.className = "copy"; btn.textContent = "Copier";
-      btn.addEventListener("click", function () {
-        var done = function () { btn.textContent = "Copié"; setTimeout(function () { btn.textContent = "Copier"; }, 1800); };
-        if (navigator.clipboard) navigator.clipboard.writeText(v).then(done, function () {});
-      });
-      dd.appendChild(btn);
-    });
+  /* Dons : bouton HelloAsso (affiché seulement si le lien est renseigné dans config.js) */
+  var ha = document.getElementById("helloasso-btn"), haCard = document.getElementById("helloasso-card");
+  if (ha && haCard && cfg.helloassoActif && /^https:\/\/(www\.)?helloasso\.com\//.test(cfg.helloasso || "")) {
+    ha.href = cfg.helloasso; haCard.hidden = false;
+    var cons = document.getElementById("don-construction"); if (cons) cons.hidden = true;
   }
 
   /* Dons : bouton PayPal facultatif */
